@@ -6,7 +6,7 @@
 		<LangVersion>latest</LangVersion>
 		<Nullable>enable</Nullable>
 
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <AssemblyTitle>WorldWeaver</AssemblyTitle>
 		
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
@@ -17,7 +17,6 @@
 		<RestoreLockedMode Condition="'$(CI)' == 'true'">True</RestoreLockedMode>
     <RepositoryUrl>https://github.com/Vitaxses/WorldWeaver</RepositoryUrl>
 
-    <!-- dotnet new silksongpath -->
     <ManagedFolder>$(SilksongFolder)/Hollow Knight Silksong_Data/Managed/</ManagedFolder>
 	</PropertyGroup>
 
@@ -32,16 +31,26 @@
     </Reference>
     
     <Reference Include="Unity.Addressables.Editor">
-      <HintPath>$(UnityProjectScriptAssembliesPath)/Unity.Addressables.Editor.dll</HintPath>
+      <HintPath>$(UnityProjectScriptAssembliesFolder)/Unity.Addressables.Editor.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
     <Reference Include="Unity.Addressables">
-      <HintPath>$(UnityProjectScriptAssembliesPath)/Unity.Addressables.dll</HintPath>
+      <HintPath>$(UnityProjectScriptAssembliesFolder)/Unity.Addressables.dll</HintPath>
       <Private>false</Private>
     </Reference>
 
   </ItemGroup>
+
+  <Target Name="Copy" AfterTargets="PostBuildEvent">
+		<ItemGroup>
+			<Binaries Include="$(TargetPath)" LocalDir="/" PackDir="/" />
+		</ItemGroup>
+
+		<!-- move dll to folder in unity project -->
+		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(UnityPluginsFolder)/%(Binaries.LocalDir)" Condition="'$(UnityPluginsFolder)' != '' And Exists('$(UnityPluginsFolder)')"/>
+  </Target>
+
 </Project>
 
 

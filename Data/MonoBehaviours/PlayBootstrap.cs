@@ -162,24 +162,27 @@ namespace WorldWeaver.Data.MonoBehaviours
 
         string GetRespawn()
         {
-            GameObject tagged = GameObject.FindGameObjectWithTag("RespawnPoint");
-
-            if (tagged == null)
-                tagged = GameObject.FindGameObjectWithTag("Respawn");
-
-            if (tagged != null && tagged.TryGetComponent<RespawnMarker>(out var marker))
+            if (!WorldWeaverSettings.Instance.PlayBootstrapForceTransitionEntry)
             {
-                EnsureMarkerDefaults(marker);
-                return marker.name;
-            }
+                GameObject tagged = GameObject.FindGameObjectWithTag("RespawnPoint");
 
-            RespawnMarker existing = FindFirstObjectByType<RespawnMarker>(FindObjectsInactive.Include);
-            if (existing != null)
-            {
-                EnsureMarkerDefaults(existing);
-                return existing.name;
-            }
+                if (tagged == null)
+                    tagged = GameObject.FindGameObjectWithTag("Respawn");
 
+                if (tagged != null && tagged.TryGetComponent<RespawnMarker>(out var marker))
+                {
+                    EnsureMarkerDefaults(marker);
+                    return marker.name;
+                }
+
+                RespawnMarker existing = FindFirstObjectByType<RespawnMarker>(FindObjectsInactive.Include);
+                if (existing != null)
+                {
+                    EnsureMarkerDefaults(existing);
+                    return existing.name;
+                }
+            }
+            
             var gate = FindFirstObjectByType<TransitionPoint>(FindObjectsInactive.Include);
             if (gate == null)
             {

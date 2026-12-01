@@ -6,24 +6,24 @@ using GlobalEnums;
 using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using WorldWeaver.Editor;
 
 namespace WorldWeaver.Data.MonoBehaviours
 {
     // Editor-testing port of WorldWeaver's WeaverSceneMapManager.MergeMap and WeaverTransitionManager
     // + TransitionPointStartPatch, driven as a runtime MonoBehaviour so no base-game scripts change.
     //
-    // Loads two JSON data files from Assets/SilksoulData:
+    // Loads two JSON data files from Assets/SceneTeleportMapOutputPath:
     //  - SceneTeleportMap.json  -> merged into the base SceneTeleportMap instance so custom
     //                              "_Silksoul" scenes get MapZone / TransitionGates / RespawnPoints.
     //  - TransitionFixer.json   -> rewires TransitionPoints whose gate name matches an override, so
     //                              custom scenes route to the right destination scene + door.
     //
-    // Drop this on any object in the scene you are testing. It persists across scene loads.
-
+    [AddComponentMenu("")]
     public sealed class SceneDataFixer : MonoBehaviour
     {
         [Tooltip("Folder (relative to Assets/) containing SceneTeleportMap.json and TransitionFixer.json.")]
-        [SerializeField] private string dataFolder = "SilksoulData";
+        [SerializeField] private string dataFolder = WorldWeaverSettings.Instance.SceneTeleportMapOutputPath;
 
         private bool teleportMapLoaded;
         private bool transitionsLoaded;

@@ -56,6 +56,8 @@ namespace WorldWeaver.Editor
         [SerializeField]
         public KeyCode PlayBootstrapInvincibilityKey = KeyCode.Period;
 
+        public bool PlayBootstrapForceTransitionEntry;
+
         [Space(4)]
         [Header("Scene Teleport Map")]
 
