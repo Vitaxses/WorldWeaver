@@ -50,8 +50,18 @@ public static class WeaverAchievementManager
         foreach (var achievement in list.Achievements)
             AddAchievement(achievement);
     }
+    
+    public static void AwardAchievement(string platformKey)
+    {
+        GameManager.instance.achievementHandler.AwardAchievementToPlayer(platformKey);
+    }
 
-    public static AchievementsList GetAchievementsList()
+    public static void AwardAchievement(Achievement achievement)
+    {
+        AwardAchievement(achievement.PlatformKey);
+    }
+
+    internal static AchievementsList GetAchievementsList()
     {
         var list = GameManager.instance.achievementHandler.AchievementsList;
         foreach (var customAchievement in customAchievements)

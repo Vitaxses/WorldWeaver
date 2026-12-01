@@ -23,7 +23,7 @@ internal static class SceneTeleportMapLoadPatch
                 var key = source.AddressablesKey;
                 Addressables.LoadAssetAsync<SceneTeleportMap>(source.AddressablesKey).Completed += (handle) =>
                 {
-                    if (handle.Status != UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded)
+                    if (handle.Status != AsyncOperationStatus.Succeeded)
                     {
                         Plugin.Instance.Logger.LogError($"Failed to load SceneTeleportMap: {handle.OperationException}");
                         return;

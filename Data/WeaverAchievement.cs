@@ -12,7 +12,7 @@ namespace WorldWeaver.Data
             get
             {
                 if (Awarded)
-                    return AwardedTitle;
+                    return AwardedTitle.IsEmpty ? NormalTitle : AwardedTitle;
                 
                 if (Type == AchievementType.Normal)
                     return NormalTitle;
@@ -26,7 +26,7 @@ namespace WorldWeaver.Data
             get
             {
                 if (Awarded)
-                    return AwardedDescription;
+                    return AwardedDescription.IsEmpty ? NormalDescription : AwardedDescription;
                 
                 if (Type == AchievementType.Normal)
                     return NormalDescription;
@@ -40,7 +40,7 @@ namespace WorldWeaver.Data
             get
             {
                 if (Awarded)
-                    return AwardedIcon;
+                    return AwardedIcon == null ? Icon : AwardedIcon;
                 
                 if (Type == AchievementType.Normal)
                     return Icon;
@@ -79,15 +79,6 @@ namespace WorldWeaver.Data
             
             if (HiddenDescription.IsEmpty)
                 HiddenDescription = new(sheet: ACHIEVEMENTS_SHEET, key: "HIDDEN_ACHIEVEMENT");
-
-            if (AwardedTitle.IsEmpty)
-                AwardedTitle = NormalTitle;
-
-            if (AwardedDescription.IsEmpty)
-                AwardedDescription = NormalDescription;
-
-            if (AwardedIcon == null)
-                AwardedIcon = Icon;
         }
         
         public WeaverAchievement(Achievement achievement) : this()

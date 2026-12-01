@@ -1,14 +1,12 @@
 using Newtonsoft.Json;
-using TeamCherry.SharedUtils;
 using WorldWeaver.Managers;
 
 namespace WorldWeaver.Data;
 
-public abstract class WeaverSceneDataHandler : IIncludeVariableExtensions
+public abstract class WeaverSceneDataHandler : PlayerDataBase
 {
     [JsonIgnore]
     public abstract string ModIdentifier { get; }
-
     public abstract SceneData? GetSceneData();
 
     public string LastSetFieldName = string.Empty;
@@ -26,7 +24,7 @@ public abstract class WeaverSceneDataHandler : IIncludeVariableExtensions
         WeaverDataManager.TryAddDataHandler(this);
     }
 
-    public virtual void OnUpdatedVariable(string variableName)
+    public override void OnUpdatedVariable(string variableName)
     {
         LastSetFieldName = variableName;
     }
