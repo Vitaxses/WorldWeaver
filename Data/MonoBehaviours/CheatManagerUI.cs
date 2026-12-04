@@ -37,6 +37,7 @@ namespace WorldWeaver.Data.MonoBehaviours
     public class CheatManagerUI : MonoBehaviour
     {
         private MenuStates menuState = MenuStates.Main;
+        private PlayerData pd;
 
         private bool noClip;
         private Rigidbody2D? heroRigidbody;
@@ -67,6 +68,9 @@ namespace WorldWeaver.Data.MonoBehaviours
                 
             NoClipUpdate(hero, input);
             HandleKeybinds();
+
+            if (pd == null)
+                pd = PlayerData.instance;
         }
 
         void Start()
@@ -218,7 +222,6 @@ namespace WorldWeaver.Data.MonoBehaviours
 
             if (Button($"All Abilities", 8))
             {
-                var pd = PlayerData.instance;
                 if (pd == null)
                     return;
 
@@ -234,34 +237,34 @@ namespace WorldWeaver.Data.MonoBehaviours
             }
                 
             if (Button($"Swift Step", 9))
-                PlayerData.instance?.hasDash = !PlayerData.instance.hasDash;
+                pd?.hasDash = !pd.hasDash;
 
             if (Button($"Cling Grip", 10))
-                PlayerData.instance?.hasWalljump = !PlayerData.instance.hasWalljump;
+                pd?.hasWalljump = !pd.hasWalljump;
 
             if (Button($"Needolin", 11))
-                PlayerData.instance?.hasNeedolin = !PlayerData.instance.hasNeedolin;
+                pd?.hasNeedolin = !pd.hasNeedolin;
 
             if (Button($"Elegy of the Deep", 12))
-                PlayerData.instance?.hasNeedolinMemoryPowerup = !PlayerData.instance.hasNeedolinMemoryPowerup;
+                pd?.hasNeedolinMemoryPowerup = !pd.hasNeedolinMemoryPowerup;
 
             if (Button($"Beastling Call", 13))
-                PlayerData.instance?.UnlockedFastTravelTeleport = !PlayerData.instance.UnlockedFastTravelTeleport;
+                pd?.UnlockedFastTravelTeleport = !pd.UnlockedFastTravelTeleport;
 
             if (Button($"Faydown Cloak", 14))
-                PlayerData.instance?.hasDoubleJump = !PlayerData.instance.hasDoubleJump;
+                pd?.hasDoubleJump = !pd.hasDoubleJump;
 
             if (Button($"Silk Soar", 15))
-                PlayerData.instance?.hasSuperJump = !PlayerData.instance.hasSuperJump;
+                pd?.hasSuperJump = !pd.hasSuperJump;
 
             if (Button($"Needle Strike", 16))
-                PlayerData.instance?.hasChargeSlash = !PlayerData.instance.hasChargeSlash;
+                pd?.hasChargeSlash = !pd.hasChargeSlash;
                 
             if (Button($"Drifter's Cloak", 17))
-                PlayerData.instance?.hasBrolly = !PlayerData.instance.hasBrolly;
+                pd?.hasBrolly = !pd.hasBrolly;
 
             if (Button($"Clawline", 18))
-                PlayerData.instance?.hasHarpoonDash = !PlayerData.instance.hasHarpoonDash;
+                pd?.hasHarpoonDash = !pd.hasHarpoonDash;
 
             BackButton(20);
         }
@@ -307,8 +310,8 @@ namespace WorldWeaver.Data.MonoBehaviours
         private void DrawTeleportMenu()
         {
             Header("Respawn");
-            Label($"Respawn scene: '{PlayerData.instance?.respawnScene}'", 1);
-            Label($"Respawn marker: '{PlayerData.instance?.respawnMarkerName}'", 2);
+            Label($"Respawn scene: '{pd?.respawnScene}'", 1);
+            Label($"Respawn marker: '{pd?.respawnMarkerName}'", 2);
 
             if (Button("Respawn", 3))
                 GameManager.instance?.ReadyForRespawn(false);
@@ -368,36 +371,39 @@ namespace WorldWeaver.Data.MonoBehaviours
             if (Button("Add Silk Heart", 5))
                 HeroController.instance?.AddToMaxSilkRegen(1);
 
-            if (Button($"Needle Damage: {PlayerData.instance.nailDamage}", 6))
+            if (Button($"Needle Damage: {pd.nailDamage}", 6))
             {
-                PlayerData.instance.nailUpgrades++;
+                pd.nailUpgrades++;
                 
-                if (PlayerData.instance.nailUpgrades > 4)
-                    PlayerData.instance.nailUpgrades = 0;
+                if (pd.nailUpgrades > 4)
+                    pd.nailUpgrades = 0;
             }
 
-            Label("Variable Name", 8);
-            pdVariableName = GUI.TextField(Rect(9), pdVariableName);
-            
-            Label("Value", 10);
-            pdVariableValue = GUI.TextField(Rect(11), pdVariableValue);
+            if (Button("Fast Travel: "+pd.UnlockedFastTravel, 7))
+                pd.UnlockedFastTravel = !pd.UnlockedFastTravel;
 
-            if (Button($"Type: {pdVariableType}", 12) && pdVariableType++ > PlayerDataVariableType.Bool)
+            Label("Variable Name", 9);
+            pdVariableName = GUI.TextField(Rect(10), pdVariableName);
+            
+            Label("Value", 11);
+            pdVariableValue = GUI.TextField(Rect(12), pdVariableValue);
+
+            if (Button($"Type: {pdVariableType}", 13) && pdVariableType++ > PlayerDataVariableType.Bool)
                 pdVariableType = 0;
 
             if (string.IsNullOrEmpty(pdVariableName))
             {
-                BackButton(14);
+                BackButton(15);
                 return;
             }
 
-            if (!string.IsNullOrEmpty(pdVariableValue) && Button("Set Variable", 13))
+            if (!string.IsNullOrEmpty(pdVariableValue) && Button("Set Variable", 14))
                 SetPlayerDataVariable();
 
-            if (Button("Get Variable", 14))
+            if (Button("Get Variable", 15))
                 Debug.Log($"[CheatManagerUI] Result: {GetPlayerDataVariable()}");
 
-            BackButton(16);
+            BackButton(17);
         }
 
         private void SetPlayerDataVariable()
@@ -438,7 +444,7 @@ namespace WorldWeaver.Data.MonoBehaviours
                     return;
             }
 
-            PlayerData.instance?.SetVariable(pdVariableName, value, value.GetType());
+            pd?.SetVariable(pdVariableName, value, value.GetType());
         }
 
         private object? GetPlayerDataVariable()
@@ -456,7 +462,7 @@ namespace WorldWeaver.Data.MonoBehaviours
                 _ => null
             };
 
-            return PlayerData.instance?.GetVariable(pdVariableName, type);
+            return pd?.GetVariable(pdVariableName, type);
         }
 
         private void DrawItemsMenu()
@@ -466,7 +472,6 @@ namespace WorldWeaver.Data.MonoBehaviours
             // Needs to be expanded
             if (Button($"All Items", 1))
             {
-                var pd = PlayerData.instance;
                 if (pd == null)
                     return;
 
@@ -584,7 +589,7 @@ namespace WorldWeaver.Data.MonoBehaviours
             if (Invincibility > InvincibilityStates.PreventDeath)
                 Invincibility = 0;
 
-            PlayerData.instance?.isInvincible = Invincibility != InvincibilityStates.Off;
+            PlayerData.instance.isInvincible = Invincibility != InvincibilityStates.Off;
         }
 
         private void SetNoClip(bool value)

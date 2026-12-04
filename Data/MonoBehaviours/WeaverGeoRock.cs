@@ -11,10 +11,19 @@ namespace WorldWeaver.Data.MonoBehaviours
         [SerializeField]
         public string ModId = "";
 
-        void OnValidate()
+        void Reset()
         {
             if (string.IsNullOrEmpty(ModId))
                 ModId = WorldWeaverSettings.Instance.ModIdDefault;
+                
+            if (geoRockData == null)
+                geoRockData = new();
+
+            if (string.IsNullOrEmpty(geoRockData.id))
+                geoRockData.id = name;
+                
+            if (string.IsNullOrEmpty(geoRockData.sceneName))
+                geoRockData.id = gameObject.scene.name;
         }
     }
 }

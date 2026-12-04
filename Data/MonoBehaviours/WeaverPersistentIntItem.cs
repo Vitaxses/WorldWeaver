@@ -10,10 +10,19 @@ namespace WorldWeaver.Data.MonoBehaviours
         [Header("WorldWeaver")]
         public string ModId = "";
 
-        void OnValidate()
+        void Reset()
         {
             if (string.IsNullOrEmpty(ModId))
                 ModId = WorldWeaverSettings.Instance.ModIdDefault;
+
+            if (itemData == null)
+                itemData = new();
+
+            if (string.IsNullOrEmpty(itemData.ID))
+                itemData.ID = name;
+                
+            if (string.IsNullOrEmpty(itemData.SceneName))
+                itemData.SceneName = gameObject.scene.name;
         }
     }
 }
