@@ -68,7 +68,7 @@ namespace WorldWeaver.Editor.Windows
             {
                 LoopScenesType.SetModId => "Setting ModIds",
                 LoopScenesType.Replace => "Replacing Components",
-                LoopScenesType.PlayMakerGUI => "Fixing PlayMakerGUI",
+                LoopScenesType.PlayMakerGUI => "Deleting PlayMakerGUI",
 
                 _ => "Scene Tools"
             };
@@ -95,16 +95,20 @@ namespace WorldWeaver.Editor.Windows
 
                     EditorUtility.DisplayProgressBar(title, $"Processing {Path.GetFileName(scenePath)}", progress);
                     var scene = EditorSceneManager.OpenScene(scenePath);
+                    bool changed = false;
 
                     if (type == LoopScenesType.Replace)
-                        Replace(scene, ref counter, defaultModId, progress, title);
+                        Replace(scene, ref counter, defaultModId, progress, title, ref changed);
                     else if (type == LoopScenesType.SetModId)
-                        SetDefaultModIds(scene, ref counter, defaultModId, progress, title);
+                        SetDefaultModIds(scene, ref counter, defaultModId, progress, title, ref changed);
                     else if (type == LoopScenesType.PlayMakerGUI)
-                        HandlePlayMakerGUI(scene, ref counter, defaultModId, progress, title);
+                        HandlePlayMakerGUI(scene, ref counter, defaultModId, progress, title, ref changed);
                     
-                    EditorSceneManager.MarkSceneDirty(scene);
-                    EditorSceneManager.SaveScene(scene);
+                    if (changed)
+                    {
+                        EditorSceneManager.MarkSceneDirty(scene);
+                        EditorSceneManager.SaveScene(scene);
+                    }
                 }
             } 
             
@@ -117,22 +121,21 @@ namespace WorldWeaver.Editor.Windows
             }
         }
 
-        static void HandlePlayMakerGUI(Scene scene, ref int counter, string defaultModId, float progress, string title)
+        static void HandlePlayMakerGUI(Scene scene, ref int counter, string defaultModId, float progress, string title, ref bool changed)
         {
             foreach (var gui in FindObjectsByType<PlayMakerGUI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (!gui.controlMouseCursor)
-                    continue;
+                Debug.Log($"[WorldWeaver] Deleted PlayMakerGUI gameobject: {gui.name} in {Path.GetFileName(scene.path)}");
+                DestroyImmediate(gui.gameObject);
 
-                gui.controlMouseCursor = false;
-
-                Debug.Log($"[WorldWeaver] Disabled controlMouseCursor on PlayMakerGUI: {gui.name} in {Path.GetFileName(scene.path)}");
                 counter++;
+                changed = true;
             }
         }
 
-        static void SetDefaultModIds(Scene scene, ref int counter, string modId, float progress, string title)
+        static void SetDefaultModIds(Scene scene, ref int counter, string modId, float progress, string title, ref bool changed)
         {
+            int counterBefore = counter;
             string sceneName = Path.GetFileName(scene.path);
             
             var geoRocks = FindObjectsByType<WeaverGeoRock>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -177,6 +180,9 @@ namespace WorldWeaver.Editor.Windows
                 }
             }
 
+            if (counterBefore != counter)
+                changed = true;
+
             if (SkipFsmActions)
                 return;
             
@@ -207,10 +213,14 @@ namespace WorldWeaver.Editor.Windows
                     }
                 }
             }
+            
+            if (counterBefore != counter)
+                changed = true;
         }
 
-        static void Replace(Scene scene, ref int counter, string modId, float progress, string title)
+        static void Replace(Scene scene, ref int counter, string modId, float progress, string title, ref bool changed)
         {
+            int counterBefore = counter;
             string sceneName = Path.GetFileName(scene.path);
 
             var intItems = FindObjectsByType<PersistentIntItem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -278,6 +288,9 @@ namespace WorldWeaver.Editor.Windows
                 counter++;
                 Debug.Log($"[WorldWeaver] Replaced GeoRock with WeaverGeoRock on GameObject '{go.name}' in scene {sceneName}");
             }
+
+            if (counterBefore != counter)
+                changed = true;
         }
 
 
@@ -298,9 +311,6 @@ namespace WorldWeaver.Editor.Windows
         {
             foreach (var comp in FindObjectsByType<Component>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (comp == null || comp == oldComp)
-                    continue;
-
                 SerializedObject serializedObject = new(comp);
                 SerializedProperty property = serializedObject.GetIterator();
 
