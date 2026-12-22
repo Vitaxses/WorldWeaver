@@ -185,6 +185,9 @@ namespace WorldWeaver.Data.MonoBehaviours
             if (Button($"Needle Damage State: {NailDamage}", 11))
                 if (NailDamage++ > NailDamageStates.InstaKill)
                     NailDamage = 0;
+
+            if (Button($"Show Hitboxes: {OnOff(DebugDrawColliderRuntime.IsShowing)}", 12))
+                DebugDrawColliderRuntime.IsShowing = !DebugDrawColliderRuntime.IsShowing;
         }
 
         private void DrawAbilitiesMenu()
