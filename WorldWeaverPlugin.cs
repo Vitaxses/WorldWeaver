@@ -20,7 +20,7 @@ public partial class WorldWeaverPlugin : BaseUnityPlugin
         
         Logger.LogInfo($"Plugin {Name} ({Id}) v{Version} has loaded!");
         
-        WeaverFastTravel.Setup();
+        // WeaverFastTravel.Setup();
 
         new Harmony(Id).PatchAll();
 
