@@ -2,6 +2,7 @@ using tk2dRuntime.TileMap;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 using WorldWeaver.Compatibility;
+using WorldWeaver.Data.MonoBehaviours;
 
 namespace WorldWeaver.Managers;
 
@@ -23,11 +24,16 @@ public static class WeaverTilemapManager
     
     public static bool IsCustomTilemapScene()
     {
+        var scene = SceneManager.GetActiveScene();
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (component != null && component.GetType().Name == "WeaverCustomTilemapManager")
+                    return true;
+
         bool result = false;
-        var scene = SceneManager.GetActiveScene().name;
         foreach (var func in TilemapScenePredicates)
         {
-            if (func.Invoke(scene))
+            if (func.Invoke(scene.name))
                 result = true;
         }
 
@@ -80,20 +86,38 @@ public static class WeaverTilemapManager
             RenderMeshBuilder.Build(tm, false, false); // Fix tilemap disappearing when reloading a scene
         }
 
-        if (combinedBounds == null)
-            return;
+        if (combinedBounds != null)
+        {
+            var min = combinedBounds.Value.min;
+            var max = combinedBounds.Value.max;
 
-        var min = combinedBounds.Value.min;
-        var max = combinedBounds.Value.max;
+            GameManager.instance.sceneWidth = Mathf.RoundToInt(max.x - min.x);
+            GameManager.instance.sceneHeight = Mathf.RoundToInt(max.y - min.y);
+        }
 
-        GameManager.instance.sceneWidth = Mathf.RoundToInt(max.x - min.x);
-        GameManager.instance.sceneHeight = Mathf.RoundToInt(max.y - min.y);
+        ApplyBakedBounds(GameManager.instance);
     }
 
     private static Bounds Combine(Bounds a, Bounds b)
     {
         a.Encapsulate(b);
         return a;
+    }
+
+    private static void ApplyBakedBounds(GameManager gameManager)
+    {
+        foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach (var manager in root.GetComponentsInChildren<WeaverCustomTilemapManager>(true))
+            {
+                if (manager.autoBounds)
+                    continue;
+
+                gameManager.sceneWidth = manager.bakedWidth;
+                gameManager.sceneHeight = manager.bakedHeight;
+                return;
+            }
+        }
     }
 
     public static void UpdateCameraController(CameraController cc)
@@ -107,4 +131,5 @@ public static class WeaverTilemapManager
         cc.yLimit.Start = sm.IsSceneEdgeClamped(CustomSceneManager.SceneBorderPositions.Bottom) ? 8.3f : float.MinValue;
         cc.yLimit.End = sm.IsSceneEdgeClamped(CustomSceneManager.SceneBorderPositions.Top) ? (cc.sceneHeight - 8.3f) : float.MaxValue;
     }
+
 }
